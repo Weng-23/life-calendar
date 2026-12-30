@@ -6,3 +6,17 @@
 .legend .holiday-legend{background:#d6867a}
 .holiday-detail{font-size:14px;font-weight:800;color:#a13a35;background:#f9e9e2;padding:9px 11px;border-radius:10px;margin:0 0 10px}
 .smalllink{color:var(--sub);font-size:12px}
+
+.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.overdue-stat{cursor:pointer}.overdue-stat.has-overdue{background:#f9e9e2;color:#a13a35;border-color:#d7a79f}
+.todo-group{margin-top:16px;padding-top:10px;border-top:1px solid var(--line)}
+.todo-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.todo-group-heading h3{margin:0;font-size:1.12rem}
+.todo-count{font-weight:750;font-size:.85rem;background:var(--mint);border-radius:10px;padding:5px 10px}
+.todo-group.overdue .todo-group-heading h3,.todo-group.overdue .todo-count{color:#a13a35}
+.todo-group.overdue .todo-count{background:#f9e9e2}
+.todo-caption{font-size:.8rem;margin:7px 0}
+#reminderWhen{min-width:0;width:100%;font-size:16px}
+#reminder a[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+#reminder button:disabled{opacity:.45}
+#help ol li{margin:.5rem 0;overflow-wrap:anywhere}

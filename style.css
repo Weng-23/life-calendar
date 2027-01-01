@@ -20,3 +20,5 @@
 #reminder a[aria-disabled=true]{opacity:.45;cursor:not-allowed}
 #reminder button:disabled{opacity:.45}
 #help ol li{margin:.5rem 0;overflow-wrap:anywhere}
+
+.taskactions{flex-shrink:0}.taskactionrow{display:flex;gap:5px}.taskactionrow button{min-width:44px;min-height:44px;padding:5px 9px;white-space:nowrap}.taskactions>.outline{min-height:44px}

@@ -90,10 +90,18 @@ function render(){
 
 }
 function itemCard(e,s){let card=el('article','item'+(e.done.includes(s)?' done':''));let check=button(e.done.includes(s)?'✓':'','checkbtn',()=>{let next=structuredClone(state),x=next.events.find(x=>x.id===e.id);if(x.done.includes(s))x.done=x.done.filter(d=>d!==s);else x.done.push(s);if(commit(next))render()});check.setAttribute('aria-label',e.done.includes(s)?'取消完成':'標示完成');
- let body=el('div','taskbody'),title=el('div','tasktitle',e.title),meta=el('div','taskmeta'),chip=el('span','chip',e.category);chip.dataset.cat=e.category;meta.append(chip,el('span','',e.time||'全天'));if(e.repeat!=='none')meta.append(el('span','',REPEATS[e.repeat]));if(e.lead!==-1)meta.append(el('span','','🔔 '+(e.lead===0?'當下':e.lead===1440?'前一天':'前 '+e.lead+' 分鐘')));body.append(title,meta);if(e.note)body.append(el('p','note',e.note));let actions=el('div','taskactions');actions.append(button('編輯','',()=>openEditor(e)),button('🔔 提醒','outline',()=>openReminder(e,s)));card.append(check,body,actions);return card}
+ let body=el('div','taskbody'),title=el('div','tasktitle',e.title),meta=el('div','taskmeta'),chip=el('span','chip',e.category);chip.dataset.cat=e.category;meta.append(chip,el('span','',e.time||'全天'));if(e.repeat!=='none')meta.append(el('span','',REPEATS[e.repeat]));if(e.lead!==-1)meta.append(el('span','','🔔 '+(e.lead===0?'當下':e.lead===1440?'前一天':'前 '+e.lead+' 分鐘')));body.append(title,meta);if(e.note)body.append(el('p','note',e.note));let actions=el('div','taskactions'),row=el('div','taskactionrow'),remove=button('刪除','danger',()=>deleteItem(e.id));remove.setAttribute('aria-label','刪除 '+e.title);row.append(button('編輯','',()=>openEditor(e)),remove);actions.append(row,button('🔔 提醒','outline',()=>openReminder(e,s)));card.append(check,body,actions);return card}
 function openEditor(e){$('formTitle').textContent=e?'編輯事項':'新增事項';$('editId').value=e?.id||'';$('title').value=e?.title||'';$('date').value=e?.date||selected;$('time').value=e?.time||'';$('category').value=e?.category||'生活';$('repeat').value=e?.repeat||'none';$('lead').value=e?.lead??0;$('note').value=e?.note||'';$('deleteEvent').hidden=!e;$('editor').showModal()}
 $('eventForm').addEventListener('submit',ev=>{ev.preventDefault();let id=$('editId').value,old=state.events.find(x=>x.id===id),e={id:id||uuid(),title:$('title').value.trim(),date:$('date').value,time:$('time').value,category:$('category').value,repeat:$('repeat').value,lead:+$('lead').value,note:$('note').value.trim(),done:old&&old.date===$('date').value&&old.repeat===$('repeat').value?old.done:[]};if(!e.title||!isDate(e.date)){toast('請輸入名稱及有效日期');return}let next=structuredClone(state);if(old)next.events=next.events.map(x=>x.id===id?e:x);else next.events.push(e);try{next=normalize(next)}catch(err){toast('資料格式有誤');return}if(commit(next)){$('editor').close();selected=e.date;view=e.date.slice(0,7);render();toast('已儲存（尚未建立原生通知）')}});
-$('deleteEvent').onclick=()=>{if(!confirm('確定刪除這個事項及其重複紀錄？iPhone 原生提醒不會一起刪除。'))return;let next=structuredClone(state);next.events=next.events.filter(x=>x.id!==$('editId').value);if(commit(next)){$('editor').close();render();toast('已刪除')}};
+function deleteItem(id,fromEditor=false){
+ const e=state.events.find(x=>x.id===id);if(!e)return false;
+ const scope=e.repeat==='none'?'確定刪除「'+e.title+'」？':'確定刪除整個重複事項「'+e.title+'」？所有日期及完成紀錄皆會刪除。';
+ if(!confirm(scope+'\n已建立的 iPhone 原生提醒不會一起刪除。'))return false;
+ let next=structuredClone(state);next.events=next.events.filter(x=>x.id!==id);
+ if(!commit(next))return false;
+ if(fromEditor)$('editor').close();render();toast('已刪除');return true;
+}
+$('deleteEvent').onclick=()=>deleteItem($('editId').value,true);
 function reminderDate(e,s){let d=new Date(s+'T'+(e.time||'09:00')+':00');d.setMinutes(d.getMinutes()-Math.max(0,e.lead));return d}
 function formatDate(d){return iso(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
 const shortcutURL=(name,input)=>'shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=text&text='+encodeURIComponent(input);
